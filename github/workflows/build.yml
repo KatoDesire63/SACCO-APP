@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: unzip -q '*.zip'
+      - run: |
+          cd sacco_flutter
+          flutter create --platforms=android .
+          rm -f test/widget_test.dart
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sacco-apk
+          path: sacco_flutter/build/app/outputs/flutter-apk/app-release.apk
